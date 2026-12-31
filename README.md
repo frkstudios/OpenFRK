@@ -20,7 +20,7 @@ OpenFRK is a lightweight, command-line utility for Windows that provides icon ex
 
 ## Prerequisites
 
-- Windows 10 or Windows 11 (x64).
+- Windows 11 (x64).
 - MinGW-w64 (w64devkit) for compilation.
 - PowerShell (included by default in Windows).
 - WiX Toolset v7 (for MSI build).
