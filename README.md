@@ -4,7 +4,7 @@ OpenFRK is a lightweight, command-line utility for Windows that provides icon ex
 
 ## Website
 
-https://frkstudios.github.io/OpenFRK
+https://frkstudios.github.io/OpenFRK-Website/
 
 ## Features
 
