@@ -376,7 +376,7 @@ void RunDataOfInfoAndProcess(const std::wstring& target) {
     auto fileSize = fs::file_size(fullPath, ec);
 
     std::wcout << L"=========================================\n";
-    std::wcout << L"  OpenFRK — Data of Info and Process\n";
+    std::wcout << L"  OpenFRK - Data of Info and Process\n";
     std::wcout << L"=========================================\n";
     std::wcout << L"\n[File Info]\n";
     std::wcout << L"  Path        : " << fullPath << L"\n";
@@ -527,6 +527,9 @@ int wmain(int argc, wchar_t* argv[]) {
         else if (argc >= 3 && std::wstring(argv[2]) == L"--uname -a") {
             RunUname();
         }
+        else {
+            std::wcout << L"<*> Invalid run arguments. Use \"openfrk\" for usage.\n";
+        }
     }
     else if (command == L"get") {
         if (argc >= 4 && std::wstring(argv[2]) == L"--icos") {
@@ -566,6 +569,12 @@ int wmain(int argc, wchar_t* argv[]) {
         else if (argc >= 4 && std::wstring(argv[2]) == L"--dataofinfoandproccess") {
             RunDataOfInfoAndProcess(argv[3]);
         }
+        else {
+            std::wcout << L"<*> Invalid get arguments. Use \"openfrk\" for usage.\n";
+        }
+    }
+    else {
+        std::wcout << L"<*> Unknown command. Use \"openfrk\" for usage.\n";
     }
 
     ShutdownGDIPlus();
