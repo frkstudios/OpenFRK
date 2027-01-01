@@ -3,89 +3,44 @@
 #include <iostream>
 #include <string>
 #include <sstream>
-#include <sysinfoapi.h>
 
-// get windows build number (registry)
-static std::wstring GetBuildNumber() {
-    HKEY hKey;
-    std::wstring result = L"";
-    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,
-            L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
-            0, KEY_READ, &hKey) == ERROR_SUCCESS) {
-        wchar_t buf[256];
-        DWORD size = sizeof(buf);
-        if (RegQueryValueExW(hKey, L"CurrentBuildNumber", NULL, NULL,
-                (LPBYTE)buf, &size) == ERROR_SUCCESS) {
-            result = buf;
-        }
-        RegCloseKey(hKey);
-    }
-    return result;
+static DWORD ReadRegDword(HKEY hKey, const wchar_t* valueName, DWORD defaultValue = 0) {
+    DWORD val = defaultValue, size = sizeof(val);
+    RegQueryValueExW(hKey, valueName, NULL, NULL, (LPBYTE)&val, &size);
+    return val;
 }
 
-// get ub
-static std::wstring GetUBR() {
-    HKEY hKey;
-    DWORD ubr = 0;
-    DWORD size = sizeof(ubr);
-    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,
-            L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
-            0, KEY_READ, &hKey) == ERROR_SUCCESS) {
-        RegQueryValueExW(hKey, L"UBR", NULL, NULL, (LPBYTE)&ubr, &size);
-        RegCloseKey(hKey);
+static std::wstring ReadRegString(HKEY hKey, const wchar_t* valueName, const wchar_t* defaultValue = L"") {
+    wchar_t buf[256];
+    DWORD size = sizeof(buf);
+    if (RegQueryValueExW(hKey, valueName, NULL, NULL, (LPBYTE)buf, &size) == ERROR_SUCCESS) {
+        return buf;
     }
-    return std::to_wstring(ubr);
-}
-
-// get product name
-static std::wstring GetProductName() {
-    HKEY hKey;
-    std::wstring result = L"Windows";
-    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,
-            L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
-            0, KEY_READ, &hKey) == ERROR_SUCCESS) {
-        wchar_t buf[256];
-        DWORD size = sizeof(buf);
-        if (RegQueryValueExW(hKey, L"ProductName", NULL, NULL,
-                (LPBYTE)buf, &size) == ERROR_SUCCESS) {
-            result = buf;
-        }
-        RegCloseKey(hKey);
-    }
-    return result;
+    return defaultValue;
 }
 
 void RunUname() {
-    OSVERSIONINFOEXW osvi;
-    ZeroMemory(&osvi, sizeof(osvi));
-    osvi.dwOSVersionInfoSize = sizeof(osvi);
-    GetVersionExW((OSVERSIONINFOW*)&osvi);
+    HKEY hKey = nullptr;
+    DWORD major = 10, minor = 0, build = 0, ubr = 0;
+    std::wstring product = L"Windows 11";
 
-    // build + ubr
-    std::wstring build = GetBuildNumber();
-    std::wstring ubr = GetUBR();
-    std::wstring product = GetProductName();
+    if (RegOpenKeyExW(HKEY_LOCAL_MACHINE,
+            L"SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion",
+            0, KEY_READ, &hKey) == ERROR_SUCCESS) {
+        major = ReadRegDword(hKey, L"CurrentMajorVersionNumber", 10);
+        minor = ReadRegDword(hKey, L"CurrentMinorVersionNumber", 0);
+        std::wstring buildStr = ReadRegString(hKey, L"CurrentBuildNumber", L"0");
+        build = _wtoi(buildStr.c_str());
+        ubr = ReadRegDword(hKey, L"UBR", 0);
+        RegCloseKey(hKey);
+    }
 
-    // architecture
     SYSTEM_INFO si;
     GetNativeSystemInfo(&si);
-    std::wstring arch;
-    switch (si.wProcessorArchitecture) {
-        case PROCESSOR_ARCHITECTURE_AMD64: arch = L"x86_64"; break;
-        case PROCESSOR_ARCHITECTURE_ARM64: arch = L"aarch64"; break;
-        case PROCESSOR_ARCHITECTURE_INTEL: arch = L"x86"; break;
-        case PROCESSOR_ARCHITECTURE_ARM:   arch = L"arm"; break;
-        default: arch = L"unknown"; break;
-    }
+    std::wstring arch = L"x86_64";
+    if (si.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_INTEL) arch = L"x86";
+    else if (si.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_ARM64) arch = L"aarch64";
 
-    // kernel version string
-    std::wstringstream ss;
-    ss << L"Windows NT " << osvi.dwMajorVersion << L"." << osvi.dwMinorVersion;
-    if (!build.empty()) {
-        ss << L"." << build;
-        if (!ubr.empty() && ubr != L"0") ss << L"." << ubr;
-    }
-    ss << L" " << arch << L" — " << product;
-
-    std::wcout << ss.str() << L"\n";
+    std::wcout << L"Windows NT " << major << L"." << minor << L"." << build << L"." << ubr
+               << L" " << arch << L" - " << product << L"\n";
 }
