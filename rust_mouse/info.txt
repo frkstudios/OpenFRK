@@ -1,0 +1,48 @@
+Rust Mouse Listener (Native Code 2)
+===================================
+
+This directory contains a standalone Rust implementation of the OpenFRK
+low-level mouse listener (`WH_MOUSE_LL`), built as a dynamic-link library
+(`rust_mouse.dll`).
+
+Why is there Rust code in a C++ project?
+----------------------------------------
+The C++ `mouse_listener.cpp` acts as a thin wrapper. It loads `rust_mouse.dll`
+at runtime and calls the exported C ABI function:
+
+    run_rust_mouse_listener()
+
+This isolates the high-frequency `WH_MOUSE_LL` hook loop from the C++ main
+executable, reduces console I/O overhead, and serves as a native FFI prototype
+for future listener modules.
+
+Build Requirements
+------------------
+- Rust toolchain: stable-x86_64-pc-windows-gnu
+- Cargo (part of the Rust toolchain)
+- MinGW-w64 (provided by w64devkit)
+
+Build Command
+-------------
+    cd rust_mouse
+    cargo build --release
+
+Output:
+    rust_mouse\target\release\rust_mouse.dll
+
+Copy `rust_mouse.dll` next to `OpenFRK.exe` before running:
+
+    openfrk run --mouselistener
+
+Stopping
+--------
+Press `Ctrl+,` to stop the listener. The hook is cleanly unhooked and the DLL
+is unloaded when the command returns.
+
+License
+-------
+GPL-3.0
+
+Little Touch
+------------
+Copyright (c) 2023-Present FRK Studios.
