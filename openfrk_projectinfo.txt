@@ -10,7 +10,7 @@
 ProjectID=OpenFRK
 ProjectName=OpenFRK
 ProjectShortName=OpenFRK
-Version=1.0.0.0
+Version=1.1.0.0
 Manufacturer=FRK Studios
 License=GPL-3.0
 LittleTouch=Copyright (c) 2023-Present FRK Studios
