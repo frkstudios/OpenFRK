@@ -5,7 +5,7 @@
   <Package Name="OpenFRK"
            Language="1033"
            Manufacturer="FRK Studios"
-           Version="1.0.0.0"
+           Version="1.1.0.0"
            UpgradeCode="CC22FCDA-2BC5-4E0C-B73D-D51F35E6F4D7"
            Scope="perMachine">
 
